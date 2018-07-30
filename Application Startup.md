@@ -89,3 +89,24 @@ public void ConfigureServices(IServiceCollection services)
     services.AddMvc();
 }
 ```
+
+`Middleware`在`StartupFilter`的执行顺序优先于`Startup`内注册的。这是由下面的代码控制的。
+
+```C#
+var builderFactory = _applicationServices.GetRequiredService<IApplicationBuilderFactory>();
+                var builder = builderFactory.CreateBuilder(Server.Features);
+                builder.ApplicationServices = _applicationServices;
+
+                var startupFilters = _applicationServices.GetService<IEnumerable<IStartupFilter>>();
+                Action<IApplicationBuilder> configure = _startup.Configure;
+                foreach (var filter in startupFilters.Reverse())
+                {
+                    configure = filter.Configure(configure);
+                }
+
+                configure(builder);
+
+                return builder.Build();
+```
+
+Asp.Net Core 有一个内置的`StartupFilter`是[AutoRequestServicesStartupFilter](https://github.com/aspnet/Hosting/blob/f9d145887773e0c650e66165e0c61886153bcc0b/src/Microsoft.AspNetCore.Hosting/Internal/AutoRequestServicesStartupFilter.cs#L9)
