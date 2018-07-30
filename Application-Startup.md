@@ -89,3 +89,5 @@ public void ConfigureServices(IServiceCollection services)
     services.AddMvc();
 }
 ```
+
+[!code-csharp[](https://github.com/Edward-Zhou/AspNetCore/blob/bb73fcda5b93eeb2fa7c9b584acffa04de4bf15a/StartupPro/StartupFilter.cs#L11)]
